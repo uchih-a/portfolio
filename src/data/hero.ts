@@ -39,7 +39,7 @@ export interface HeroSlide {
 
 export const hero: HeroSlide[] = [
   {
-    title: ["HI, I'M ALEXANDER"],
+    title: ["HI, I'M MUTSALA"],
     captionHeading: 'Data engineer',
     caption: 'Data engineer who builds software, from pipelines to production APIs.',
     mediaKey: 'hero-1',
