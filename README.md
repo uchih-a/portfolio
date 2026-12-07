@@ -1,6 +1,7 @@
-# Portfolio — Alexander Mutsala Nzaywa
+# Portfolio 
 
-Personal portfolio for **Alexander Mutsala Nzaywa** — data engineer who builds software, from pipelines to production APIs. Based in Kenya, open to remote.
+
+Personal portfolio for **Mutsala** — data engineer who builds software, from pipelines to production APIs. Based in Kenya, open to remote.
 
 ## Features
 
