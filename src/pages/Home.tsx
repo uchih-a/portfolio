@@ -1,10 +1,12 @@
 import Hero from '../components/sections/hero/Hero';
+import SkillsMarquee from '../components/sections/skills/SkillsMarquee';
 import Contact from '../components/sections/contact/Contact';
 import Projects from '../components/sections/projects/Projects';
-import Timeline from '../components/sections/timeline/Timeline';
+import Journey from '../components/sections/timeline/Journey';
 import { usePageMeta } from '../hooks/usePageMeta';
 
-/** Home page: the cinematic hero, selected projects, timeline, contact. */
+/** Home page: the cinematic hero, the skills marquee, selected
+ * projects, journey, contact. */
 export default function Home() {
   usePageMeta(
     'Alexander Nzaywa — Data engineer & software developer',
@@ -14,8 +16,9 @@ export default function Home() {
   return (
     <>
       <Hero />
+      <SkillsMarquee />
       <Projects />
-      <Timeline />
+      <Journey />
       <Contact />
     </>
   );

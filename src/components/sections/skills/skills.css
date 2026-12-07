@@ -1,0 +1,136 @@
+/* ================================================================
+ * Skills marquee — two scroll-linked rows between the hero and the
+ * Projects sheet.
+ *
+ * The section sits on the page background (bg #0c0c0c) BELOW the
+ * Projects sheet in z-order (Projects is `relative z-10` and overlaps
+ * upward by -mt-10..14), so it must carry no z-index of its own and
+ * enough bottom padding (112px) that the overlapping sheet never
+ * covers the second row. Soft left/right edge fades mask the seam.
+ *
+ * Classes: section `skills`, moving track `skills-track`, one copy of
+ * the set `skills-set`, tile `skills-tile`, icon `skills-icon`, name
+ * `skills-name`.
+ * ================================================================ */
+
+.skills {
+  position: relative;
+  padding: 80px 0 112px; /* >= 96px bottom: the Projects sheet overlaps upward */
+  overflow: hidden; /* rows run past both edges; the fades soften them */
+  background: var(--bg);
+  /* no z-index: the Projects sheet (z-10) overlaps on top by design */
+}
+
+/* The track: a flex strip translated by JS (translate3d only). */
+.skills-track {
+  display: flex;
+  gap: 12px;
+  width: max-content;
+  will-change: transform;
+}
+
+.skills-track + .skills-track {
+  margin-top: 12px;
+}
+
+/* Reduced motion: both rows static, centred. */
+.skills-track--static {
+  margin-inline: auto;
+  transform: translate3d(0, 0, 0) !important;
+}
+
+/* One copy of the set (a third of the tripled track). */
+.skills-set {
+  display: flex;
+  gap: 12px;
+  padding-right: 12px; /* the inter-set gap inside the seam */
+}
+
+/* Tile: rounded-2xl surface, 1px line border, 72–88px tall. */
+.skills-tile {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  height: clamp(72px, 9vw, 88px);
+  padding: 0 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: #141418;
+  white-space: nowrap;
+  list-style: none;
+}
+
+/* The icon: monochrome ink by default, its brand colour on hover. */
+.skills-icon {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  fill: var(--ink);
+  opacity: 0.92;
+  transition: fill 0.25s var(--ease), opacity 0.25s var(--ease);
+}
+
+.skills-tile:hover .skills-icon {
+  fill: var(--brand, var(--ink));
+  opacity: 1;
+}
+
+/* The name: small uppercase tracking. */
+.skills-name {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+/* Text-only tiles (SQL, T-SQL, SQL Server, Power BI, Alembic, DHIS2):
+ * a faint accent dot replaces the icon so the pill reads at the same
+ * visual weight as the icon tiles. */
+.skills-tile:not(:has(.skills-icon)) {
+  gap: 10px;
+}
+
+.skills-tile:not(:has(.skills-icon))::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex: none;
+  border-radius: 50%;
+  background: #f39419;
+  opacity: 0.85;
+}
+
+/* Left/right edge fades (the section clips the running rows). */
+.skills::before,
+.skills::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: clamp(48px, 10vw, 140px);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.skills::before {
+  left: 0;
+  background: linear-gradient(to right, var(--bg), transparent);
+}
+
+.skills::after {
+  right: 0;
+  background: linear-gradient(to left, var(--bg), transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skills-track {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .skills {
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+}

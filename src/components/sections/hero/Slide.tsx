@@ -1,6 +1,11 @@
+import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import type { HeroSlide } from '../../../data/hero';
 import { media } from '../../../data/media';
+import { cn } from '../../../lib/cn';
+import FabricDiagram from './diagrams/FabricDiagram';
+import ScalingDiagram from './diagrams/ScalingDiagram';
+import HeroPortrait from './HeroPortrait';
 
 interface SlideProps {
   slide: HeroSlide;
@@ -14,6 +19,24 @@ interface SlideProps {
  * background-position from the data file), dark top tint, and the
  * giant gradient-faded title whose words rise from masks on load.
  *
+ * Layer order inside a slide (lowest first): photo / plain backdrop
+ * (.slide-photo, z 0) -> looping diagram (.slide-diagram, z 1, slides
+ * 2-3 only) -> top tint (.slide-tint, z 2) -> title (z 3) -> portrait
+ * (z 5). The CTAs, rail and quick-facts strip are siblings above the
+ * whole slide stack.
+ *
+ * Data-driven extras (see data/hero.ts):
+ *  - `diagram`: the photo background is replaced by a looping diagram
+ *    that fills the slide as a full-bleed background layer, under the
+ *    title and tint, so it wipes with the slide like any photo would.
+ *    The slide root gets `slide--diagram` for the title's legibility
+ *    shadow.
+ *  - `foreground`: a portrait layered over the headline. While the
+ *    portrait loads cleanly the photo layer becomes the plain dark
+ *    backdrop matched to the portrait's own background
+ *    (`slide-photo--portrait`); if the portrait file is missing the
+ *    slide falls back to its mediaKey photo background.
+ *
  * Mobile word cap: each line carries `--tcap` — the largest vw size
  * at which the line's longest word still fits 80vw — clamped under
  * 13vw so a 360px viewport can never overflow.
@@ -25,6 +48,13 @@ export default function Slide({
   photoRef,
 }: SlideProps) {
   const single = slide.title.length === 1;
+  const [portraitFailed, setPortraitFailed] = useState(false);
+
+  const foregroundActive = slide.foreground !== undefined && !portraitFailed;
+  const showPhoto =
+    slide.diagram === undefined &&
+    slide.mediaKey !== undefined &&
+    !(slide.foreground !== undefined && !portraitFailed);
 
   // Per-line word offsets for the 90ms rise stagger.
   let wordIndex = 0;
@@ -32,19 +62,36 @@ export default function Slide({
   return (
     <div
       ref={slideRef}
-      className="slide"
+      className={cn('slide', slide.diagram && 'slide--diagram')}
       aria-hidden={!isCurrent}
       style={{ zIndex: isCurrent ? 4 : 1 }}
     >
       <div
         ref={photoRef}
-        className="slide-photo"
-        style={{
-          backgroundImage: `url("${media(slide.mediaKey)}")`,
-          backgroundPosition: slide.photoPosition,
-        }}
+        className={cn(
+          'slide-photo',
+          !showPhoto && 'slide-photo--plain',
+          foregroundActive && 'slide-photo--portrait',
+        )}
+        style={
+          showPhoto && slide.mediaKey
+            ? {
+                backgroundImage: `url("${media(slide.mediaKey)}")`,
+                backgroundPosition: slide.photoPosition,
+              }
+            : undefined
+        }
       />
       <div className="slide-tint" />
+      {slide.diagram && (
+        <div className="slide-diagram">
+          {slide.diagram === 'scaling' ? (
+            <ScalingDiagram active={isCurrent} />
+          ) : (
+            <FabricDiagram active={isCurrent} />
+          )}
+        </div>
+      )}
       <div className={`slide-title ${single ? 'ts-1' : 'ts-2'}`}>
         {slide.title.map((line, li) => {
           const words = line.split(' ');
@@ -75,6 +122,13 @@ export default function Slide({
           );
         })}
       </div>
+      {slide.foreground && foregroundActive && (
+        <HeroPortrait
+          portraitKey={slide.foreground.portrait}
+          active={isCurrent}
+          onFail={() => setPortraitFailed(true)}
+        />
+      )}
     </div>
   );
 }

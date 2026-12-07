@@ -1,3 +1,6 @@
+import type { MediaKey } from './media';
+import type { ImageCaption } from './projects';
+
 export interface Service {
   /** Anchor id on the /services page. */
   id: string;
@@ -6,6 +9,46 @@ export interface Service {
   description: string;
   href: string;
 }
+
+/** One Duka Manager screenshot: media key + lightbox caption. */
+export interface DukaScreenshot {
+  image: MediaKey;
+  caption: ImageCaption;
+}
+
+/**
+ * The three Duka Manager screenshots shown on /services, in order.
+ * Captions carry `todo: 'review'` until the copy is confirmed.
+ */
+export const dukaScreenshots: DukaScreenshot[] = [
+  {
+    image: 'duka-1',
+    caption: {
+      title: 'Dashboard',
+      description:
+        "The shop's money at a glance: sales, profit, running costs and what customers owe, with a weekly chart of sales against costs.",
+      todo: 'review',
+    },
+  },
+  {
+    image: 'duka-2',
+    caption: {
+      title: 'Finance: profit & loss',
+      description:
+        'A line-by-line breakdown of sales, cost of goods, spoiled stock, running costs and salaries, down to the month’s profit.',
+      todo: 'review',
+    },
+  },
+  {
+    image: 'duka-3',
+    caption: {
+      title: 'Point of sale: M-Pesa payment',
+      description:
+        "Sends a payment request to the customer's phone and waits for confirmation, with a countdown and a cancel option.",
+      todo: 'review',
+    },
+  },
+];
 
 export const services: Service[] = [
   {

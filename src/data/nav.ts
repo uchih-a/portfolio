@@ -99,7 +99,7 @@ export const nav: NavData = {
     },
   },
   links: [
-    { label: 'Timeline', href: '/#timeline' },
+    { label: 'Journey', href: '/#journey' },
     { label: 'Contact', href: '/#contact' },
   ],
   cta: { label: 'Get in touch', href: '/#contact' },

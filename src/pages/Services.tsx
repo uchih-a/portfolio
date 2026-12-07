@@ -14,8 +14,10 @@ import FadeIn from '../components/ui/FadeIn';
 import GhostButton from '../components/ui/GhostButton';
 import PrimaryButton from '../components/ui/PrimaryButton';
 import Video from '../components/ui/Video';
+import { ZoomImage } from '../components/ui/lightbox/LightboxProvider';
+import type { LightboxItem } from '../components/ui/lightbox/lightbox';
 import { media } from '../data/media';
-import { services } from '../data/services';
+import { dukaScreenshots, services } from '../data/services';
 import { usePageMeta } from '../hooks/usePageMeta';
 
 /** Plain-language Duka Manager feature rows (lucide icons). */
@@ -82,6 +84,13 @@ export default function Services() {
   );
 
   const clouds = `url("${media('clouds')}")`;
+
+  // The Duka screenshots' lightbox group: all three, once.
+  const lightboxItems: LightboxItem[] = dukaScreenshots.map((shot) => ({
+    src: media(shot.image),
+    title: shot.caption.title,
+    description: shot.caption.description,
+  }));
 
   return (
     <>
@@ -167,17 +176,19 @@ export default function Services() {
               src={media('duka-demo')}
               poster={media('duka-poster')}
               alt="Duka Manager demo video"
+              controls
               className="aspect-[4/3] w-full rounded-[24px] border border-line sm:rounded-[32px] md:rounded-[40px]"
             />
             <div className="mt-4 grid grid-cols-3 gap-3 sm:gap-4">
-              {(['duka-1', 'duka-2', 'duka-3'] as const).map((key, i) => (
-                <img
-                  key={key}
-                  src={media(key)}
-                  alt={`Duka Manager screenshot ${i + 1}`}
-                  className="aspect-[4/3] w-full rounded-[14px] border border-line object-cover sm:rounded-[18px]"
-                  loading="lazy"
-                  decoding="async"
+              {lightboxItems.map((item, i) => (
+                <ZoomImage
+                  key={item.src}
+                  group="duka-manager"
+                  index={i}
+                  items={lightboxItems}
+                  alt={dukaScreenshots[i].caption.title}
+                  position="left top"
+                  className="aspect-[4/3] w-full rounded-[14px] border border-line sm:rounded-[18px]"
                 />
               ))}
             </div>

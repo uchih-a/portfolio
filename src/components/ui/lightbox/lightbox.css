@@ -1,0 +1,177 @@
+/* ================================================================
+ * Image lightbox OVERLAY (lazy chunk, imported by ImageLightbox.tsx).
+ *
+ * Portal to document.body at z-80 (the fixed navbar is z-40), a
+ * blurred backdrop, and a `.lb-frame` whose box is animated by the Web
+ * Animations API from the thumbnail's rect to the centered final rect
+ * (the FLIP — hand-rolled because LazyMotion's domAnimation feature
+ * set has no layout animations). The TRIGGER styles (`.zoom-*`) live
+ * in zoom.css, which is part of the main bundle.
+ * ================================================================ */
+
+.lb-root {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.lb-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.72);
+  -webkit-backdrop-filter: blur(20px) saturate(1.1);
+  backdrop-filter: blur(20px) saturate(1.1);
+}
+
+/* Drag surface: covers the viewport; the frame and caption ride on it
+ * (so the drag moves them together). touch-action none — the drag owns
+ * every gesture here. */
+.lb-figure {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  cursor: grab;
+}
+
+.lb-figure[data-dragging='true'] {
+  cursor: grabbing;
+}
+
+/* The flying box. Positioned/sized by JS (left/top/width/height in
+ * viewport coords — the element is fixed-position inside a portal, so
+ * it never inherits the Projects stacking transforms). */
+.lb-frame {
+  position: absolute;
+  overflow: hidden;
+  background: #0c0c0c;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.55);
+  will-change: left, top, width, height;
+}
+
+/* Every group image is stacked in the frame; only the current one is
+ * visible. Keeping them mounted means navigation never waits on the
+ * network (neighbours are preloaded as thumbnails anyway). */
+.lb-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+}
+
+/* Caption: glass panel under the image; placed by JS at the final
+ * rect's bottom edge. Scrolls if it overflows (small screens). */
+.lb-caption {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-height: 28vh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(18, 22, 27, 0.55);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
+  padding: 14px 18px;
+  opacity: 0;
+}
+
+.lb-caption-title {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: var(--ink);
+}
+
+.lb-caption-desc {
+  margin: 5px 0 0;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* Glass buttons: close (top-right), prev/next (mid edges). */
+.lb-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(18, 22, 27, 0.55);
+  color: var(--ink);
+  cursor: pointer;
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.lb-btn:hover {
+  background: #f39419;
+  border-color: #f39419;
+  color: #0c0c0c;
+}
+
+.lb-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.lb-topbar {
+  position: absolute;
+  top: max(16px, env(safe-area-inset-top));
+  right: max(16px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.lb-counter {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  padding: 0 4px;
+}
+
+.lb-arrow--prev {
+  position: absolute;
+  left: max(12px, env(safe-area-inset-left));
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+.lb-arrow--next {
+  position: absolute;
+  right: max(12px, env(safe-area-inset-right));
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Small screens: slightly smaller arrows so they never crowd a
+ * 360px-wide image. */
+@media (max-width: 640px) {
+  .lb-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .lb-arrow--prev {
+    left: max(6px, env(safe-area-inset-left));
+  }
+
+  .lb-arrow--next {
+    right: max(6px, env(safe-area-inset-right));
+  }
+}

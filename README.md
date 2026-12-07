@@ -4,7 +4,7 @@ Personal portfolio for **Alexander Mutsala Nzaywa** — data engineer who builds
 
 ## Features
 
-- **Pages**: cinematic home (hero slideshow, projects, timeline, contact), `/services`, friendly 404. SPA routing with per-route titles, descriptions and canonical URLs.
+- **Pages**: cinematic home (hero slideshow with looping diagrams, projects, journey timeline + achievements, contact), `/services`, friendly 404. SPA routing with per-route titles, descriptions and canonical URLs.
 - **Accessibility**: semantic landmarks (header/nav/main/footer), skip-to-content link, one `h1` per page, visible focus ring everywhere, keyboard-operable dropdown + mobile sheet (Escape closes, focus restores/traps correctly, no traps), `aria-expanded`/`aria-controls` on menu triggers, `aria-live` contact status, ≥ 44px touch targets, body-text contrast ≥ 4.5:1.
 - **Reduced motion**: with `prefers-reduced-motion: reduce` there are no wipes, parallax, auto-advance, Ken Burns, pulsing rings or staggered entrances — slides crossfade only when asked, videos show posters, content lands in place.
 - **Performance**: route-level code splitting (`React.lazy` + `Suspense`), framer-motion via `LazyMotion`/`domAnimation` (`m.` components), self-hosted Urbanist variable font with a build-injected `<link rel="preload">`, lazy-loaded below-the-fold images, dimensioned media (no layout shift), `width`/`height` or `aspect-ratio` everywhere.
@@ -103,10 +103,13 @@ exactly one map: `src/data/media.ts` (`MEDIA`). To swap a piece of media:
 3. Components resolve media only through that map — nothing references
    `/media/...` directly.
 
-`/media/landiq-demo.mp4` and `/media/duka-demo.mp4` are referenced but
-intentionally absent for now: components fall back to their poster images
-when a video is missing. The current SVG files are dark-gradient
-placeholders pending real media.
+`/media/landiq-demo.mp4` and `/media/duka-demo.mp4` are present and wired as
+real demo videos. `/media/dw-demo.mp4` and `/media/voxign-demo.mp4` are
+referenced but intentionally absent for now: components fall back to their
+poster images until the files appear — drop them in and they just start
+playing. `public/media/hero-portrait.png` (slide 1's cut-out portrait) and
+`public/media/logos/*.png` (organisation logos) are also expected as
+transparent PNGs.
 
 **When real photos/videos arrive**: serve hero slides as WebP/AVIF (the
 slides use CSS `background-image`, so switch to `image-set()` or `<img>`
@@ -135,9 +138,9 @@ scripts/
 src/
   components/
     layout/          Navbar (desktop dropdown + mobile sheet), Footer, Layout, ScrollToTop
-    sections/        hero, projects, timeline, contact
+    sections/        hero (slides + portrait + looping diagram engine), projects, timeline (journey + achievements), contact
     ui/              FadeIn, PrimaryButton, GhostButton, SectionHeading, Video
-  data/              ALL site content: site (incl. SITE_URL), hero, projects, timeline, services, nav, media
+  data/              ALL site content: site (incl. SITE_URL), hero, projects, timeline, achievements, services, nav, media, diagram engines (scalingDiagram, fabricDiagram)
   hooks/             useReducedMotion, useMediaQuery, usePageMeta
   lib/               cn
   pages/             Home (eager), Services + NotFound (lazy-loaded)
@@ -146,7 +149,7 @@ src/
 ## Routing & deployment
 
 - Routes: `/` (Home), `/services` (Services), `*` (NotFound).
-- Hash targets scroll smoothly: `/#projects`, `/#timeline`, `/#contact`, `/services#duka-manager`, `/services#custom`, `/services#contact`.
+- Hash targets scroll smoothly: `/#projects`, `/#journey`, `/#contact`, `/services#duka-manager`, `/services#custom`, `/services#contact`.
 - `vercel.json` rewrites everything except `/api/*` to `/index.html` (SPA history fallback), so a refresh on `/services` survives. It also sets security headers (`X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy`) and caching: immutable for fingerprinted `/assets/*`, 24h for unhashed `/media/*`, `/fonts/*` and icons.
 - Vercel: framework preset **Vite**, install `npm ci` (lockfile committed by the lockfile workflow), build `npm run build`, output `dist`, Node 20. Deploys `main` automatically; `/api` functions run serverless.
 

@@ -1,11 +1,13 @@
-import { m, useTransform } from 'framer-motion';
-import type { MotionValue } from 'framer-motion';
+import { useMemo } from 'react';
+import type { RefObject } from 'react';
 import { Code, ExternalLink } from 'lucide-react';
-import type { Project } from '../../../data/projects';
-import { media } from '../../../data/media';
+import type { Project, ProjectGalleryImage } from '../../../data/projects';
+import { imageDims, media } from '../../../data/media';
 import { cn } from '../../../lib/cn';
 import FadeIn from '../../ui/FadeIn';
 import Video from '../../ui/Video';
+import { ZoomImage } from '../../ui/lightbox/LightboxProvider';
+import type { LightboxItem } from '../../ui/lightbox/lightbox';
 
 interface CardProps {
   project: Project;
@@ -13,44 +15,50 @@ interface CardProps {
 }
 
 interface StackingCardProps extends CardProps {
-  total: number;
-  progress: MotionValue<number>;
-  /** True under prefers-reduced-motion: sticky stays, the scale freezes at 1. */
-  freezeScale: boolean;
+  /** Ref of this card's sticky wrapper (owned by Projects). */
+  wrapRef: RefObject<HTMLDivElement>;
+  /** Ref of the transformed card body (owned by Projects). */
+  cardRef: RefObject<HTMLDivElement>;
 }
 
 /** Shared pill class for the Live / Code link buttons. */
 const linkButtonClass =
   'inline-flex min-h-11 items-center gap-2 rounded-full border-2 border-ink px-5 py-2.5 text-xs font-semibold uppercase tracking-widest text-ink transition-colors hover:bg-white/10 sm:px-8 sm:text-sm';
 
+/** Every media box (both gallery tiles and the main slot): 1px line + radius. */
+const MEDIA_BOX =
+  'w-full border border-line rounded-[20px] sm:rounded-[30px] md:rounded-[40px]';
+/** Gallery tile heights: a short tile above a taller one. */
+const TILE_SHORT = 'h-[clamp(130px,16vw,230px)]';
+const TILE_TALL = 'h-[clamp(160px,22vw,340px)]';
 /**
- * Sticky-stacking variant (>= 640px, motion allowed): each card's wrapper
- * is sticky (top-24 / md:top-32) inside the shared cards container, so
- * the next card scrolls over the stuck one; the card is scaled down
- * (targetScale = 1 - (total - 1 - index) * 0.03) as that happens and
- * offset by index * 28px so the cards below peek out in a stack.
+ * Main slot height at md+: both tiles plus the 1rem row gap between them,
+ * so the two columns always end on the same line (border-box heights,
+ * the tile and the main box carry the same 1px border).
  */
-export function StackingCard({
-  project,
-  index,
-  total,
-  progress,
-  freezeScale,
-}: StackingCardProps) {
-  const targetScale = 1 - (total - 1 - index) * 0.03;
-  const rangeStart = index / total;
-  const scale = useTransform(progress, [rangeStart, 1], [1, targetScale]);
+const MEDIA_HEIGHT =
+  'md:h-[calc(clamp(130px,16vw,230px)_+_clamp(160px,22vw,340px)_+_1rem)]';
 
+/**
+ * Sticky-stacking variant (>= 640px): the wrapper is sticky inside the
+ * shared cards container, so the following card scrolls over the stuck
+ * one. The sticky `top` is measured by the Projects stacking engine
+ * (min(headerOffset, viewportHeight - cardHeight - gap), so a card taller
+ * than the viewport scrolls fully into view before it pins) and the
+ * scale-down/dim is driven by the NEXT card's own scroll progress — see
+ * Projects.tsx. Under prefers-reduced-motion the sticky layout is kept
+ * but the scale/dim never run.
+ */
+export function StackingCard({ project, index, wrapRef, cardRef }: StackingCardProps) {
   return (
     <div
+      ref={wrapRef}
       className="sticky top-24 min-h-[85vh] md:top-32"
       style={{ paddingTop: index * 28 }}
     >
-      <m.div
-        style={{ scale: freezeScale ? 1 : scale, transformOrigin: 'top center' }}
-      >
+      <div ref={cardRef} className="will-change-transform">
         <CardBody project={project} index={index} />
-      </m.div>
+      </div>
     </div>
   );
 }
@@ -65,22 +73,35 @@ export function FlowCard({ project, index }: CardProps) {
 }
 
 /**
- * Card content. Media grid: 40% / 60% columns at md+, single column
- * below md with the main media first and the two gallery images side
- * by side. The tall right panel is sized to match the two stacked left
- * images plus the 16px gap, so the columns stay aligned.
+ * Card content. Media grid at md+: 40% / 60% columns — two stacked
+ * gallery tiles on the left (short over tall), the demo video on the
+ * right, sized to exactly the tiles' combined height (no gap, no
+ * overflow, no stretching). Below md the video comes first and the two
+ * tiles sit side by side under it.
  */
 function CardBody({ project, index }: CardProps) {
   const number = String(index + 1).padStart(2, '0');
   const headingId = `project-${project.id}-title`;
   const { main, gallery } = project.media;
 
-  const mediaBoxClass =
-    'w-full border border-line rounded-[20px] sm:rounded-[30px] md:rounded-[40px]';
   const mainMediaClass = cn(
-    mediaBoxClass,
-    'order-1 h-[clamp(220px,60vw,420px)] object-cover',
-    'md:order-2 md:h-[calc(clamp(130px,16vw,230px)_+_clamp(160px,22vw,340px)_+_1rem)]',
+    MEDIA_BOX,
+    'order-1 h-[clamp(220px,60vw,420px)] md:order-2',
+    MEDIA_HEIGHT,
+  );
+
+  // The lightbox group for this project's gallery: both tiles, once.
+  const group = `project-${project.id}`;
+  const lightboxItems: LightboxItem[] = useMemo(
+    () =>
+      gallery.map((tile) => ({
+        src: media(tile.image),
+        title: tile.caption.title,
+        description: tile.caption.description,
+        fit: tile.fit,
+        position: tile.position,
+      })),
+    [gallery],
   );
 
   return (
@@ -159,27 +180,29 @@ function CardBody({ project, index }: CardProps) {
       )}
 
       <div className="mt-6 grid gap-3 sm:mt-8 sm:gap-4 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
-        <div className="order-2 grid grid-cols-2 gap-3 sm:gap-4 md:order-1 md:grid-cols-1">
-          <img
-            src={media(gallery[0])}
-            alt={`${project.title} — interface screenshot 1`}
-            className={cn(mediaBoxClass, 'h-[clamp(130px,16vw,230px)] object-cover')}
-            loading="lazy"
-            decoding="async"
+        {/* Two gallery tiles: side by side below md, stacked at md+.
+         * Each is a zoom trigger into the project's lightbox group. */}
+        <div className="order-2 grid grid-cols-2 content-start gap-3 sm:gap-4 md:order-1 md:grid-cols-1">
+          <GalleryTile
+            item={gallery[0]}
+            group={group}
+            index={0}
+            items={lightboxItems}
+            className={TILE_SHORT}
           />
-          <img
-            src={media(gallery[1])}
-            alt={`${project.title} — interface screenshot 2`}
-            className={cn(mediaBoxClass, 'h-[clamp(160px,22vw,340px)] object-cover')}
-            loading="lazy"
-            decoding="async"
+          <GalleryTile
+            item={gallery[1]}
+            group={group}
+            index={1}
+            items={lightboxItems}
+            className={TILE_TALL}
           />
         </div>
 
         {main.type === 'video' ? (
           <Video
             src={media(main.src)}
-            poster={media(main.poster)}
+            poster={main.poster ? media(main.poster) : undefined}
             alt={`${project.title} — demo video`}
             className={mainMediaClass}
           />
@@ -187,12 +210,51 @@ function CardBody({ project, index }: CardProps) {
           <img
             src={media(main.image)}
             alt={`${project.title} — overview screenshot`}
-            className={mainMediaClass}
+            className={cn(mainMediaClass, 'object-cover object-left-top')}
+            width={imageDims(main.image)?.w}
+            height={imageDims(main.image)?.h}
             loading="lazy"
             decoding="async"
           />
         )}
       </div>
     </article>
+  );
+}
+
+/**
+ * One gallery tile, rendered as a <ZoomImage> (the tile IS the zoom
+ * button — same box classes, so no layout shift). `cover` (default):
+ * the image fills the tile, framed by `position`. `contain`: the whole
+ * image sits on a dark backdrop made of the same image, blurred and
+ * dimmed — for screenshots whose main UI a crop would cut off (phone
+ * screenshots). Alt text comes from the data caption.
+ */
+function GalleryTile({
+  item,
+  group,
+  index,
+  items,
+  className,
+}: {
+  item: ProjectGalleryImage;
+  /** The project's lightbox group id. */
+  group: string;
+  /** This tile's index in the group. */
+  index: number;
+  /** The whole group, in order. */
+  items: LightboxItem[];
+  className?: string;
+}) {
+  return (
+    <ZoomImage
+      group={group}
+      index={index}
+      items={items}
+      fit={item.fit}
+      position={item.position}
+      alt={item.caption.title}
+      className={cn(MEDIA_BOX, className)}
+    />
   );
 }

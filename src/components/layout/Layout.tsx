@@ -1,4 +1,5 @@
 import { Outlet } from 'react-router-dom';
+import { LightboxProvider } from '../ui/lightbox/LightboxProvider';
 import Footer from './Footer';
 import Navbar from './Navbar';
 
@@ -13,7 +14,11 @@ export default function Layout() {
       </a>
       <Navbar />
       <main id="main" className="flex-1">
-        <Outlet />
+        {/* One lightbox provider for the whole app (project tiles +
+            the Services Duka screenshots zoom through it). */}
+        <LightboxProvider>
+          <Outlet />
+        </LightboxProvider>
       </main>
       <Footer />
     </div>

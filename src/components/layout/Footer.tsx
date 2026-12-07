@@ -13,7 +13,9 @@ export default function Footer() {
           <p className="mt-3 max-w-md text-sm leading-relaxed text-muted">{site.tagline}</p>
           <p className="mt-2 text-sm text-muted">{site.location}</p>
         </div>
-        <ul className="flex items-center gap-1">
+        {/* Wraps on narrow screens: the email pill falls to its own
+            row instead of overflowing. */}
+        <ul className="flex flex-wrap items-center gap-x-1 gap-y-2">
           {pathname !== '/' && (
             <li>
               <Link
@@ -29,7 +31,7 @@ export default function Footer() {
               <a
                 href={site.social.github}
                 target="_blank"
-                rel="noreferrer noopener"
+                rel="noopener noreferrer"
                 className="flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-muted transition-colors hover:text-ink"
               >
                 GitHub
@@ -41,13 +43,21 @@ export default function Footer() {
               <a
                 href={site.social.linkedin}
                 target="_blank"
-                rel="noreferrer noopener"
+                rel="noopener noreferrer"
                 className="flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-muted transition-colors hover:text-ink"
               >
                 LinkedIn
               </a>
             </li>
           )}
+          <li>
+            <a
+              href={`mailto:${site.email}`}
+              className="flex min-h-11 items-center rounded-full px-4 text-sm font-medium text-muted transition-colors hover:text-ink"
+            >
+              {site.email}
+            </a>
+          </li>
         </ul>
       </div>
       <div className="border-t border-line">

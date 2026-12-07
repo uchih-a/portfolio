@@ -14,6 +14,8 @@ export interface SiteData {
   name: string;
   tagline: string;
   location: string;
+  /** Contact email — rendered as the footer's mailto link. */
+  email: string;
   social: SiteSocial;
   notFound: NotFoundContent;
 }
@@ -32,9 +34,10 @@ export const site: SiteData = {
   name: 'Alexander Mutsala Nzaywa',
   tagline: 'Data engineer who builds software, from pipelines to production APIs.',
   location: 'Kenya · Remote or on-site',
+  email: 'mutsalaalexander6@gmail.com',
   social: {
     github: 'https://github.com/uchih-a',
-    linkedin: null,
+    linkedin: 'https://www.linkedin.com/in/mutsala-nzaywa-6a198728a/',
   },
   notFound: {
     title: 'Page not found',

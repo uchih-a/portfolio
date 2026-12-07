@@ -1,15 +1,37 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-label="rail-2 placeholder">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-label="Medallion layers: bronze, silver and gold with data flowing up">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="800" y2="800" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#0C0C0C"/>
-      <stop offset="1" stop-color="#0F1720"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F8F6F2"/><stop offset="1" stop-color="#E3E9EF"/>
     </linearGradient>
-    <radialGradient id="a" cx="656" cy="192" r="80" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#7621B0" stop-opacity="0.35"/>
-      <stop offset="1" stop-color="#7621B0" stop-opacity="0"/>
+    <radialGradient id="glow" cx="400" cy="400" r="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F39419" stop-opacity="0.22"/><stop offset="1" stop-color="#F39419" stop-opacity="0"/>
     </radialGradient>
   </defs>
-  <rect width="800" height="800" fill="url(#g)"/>
-  <rect width="800" height="800" fill="url(#a)"/>
-  <text x="400" y="400" font-family="monospace" font-size="32" fill="#D7E2EA" fill-opacity="0.35" text-anchor="middle" dominant-baseline="middle">rail-2</text>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <rect width="800" height="800" fill="url(#glow)"/>
+  <!-- bronze (bottom) -->
+  <g>
+    <polygon points="240,560 400,625 560,560 560,590 400,655 240,590" fill="#4E2E19"/>
+    <polygon points="240,560 400,625 400,655 240,590" fill="#5E3920"/>
+    <polygon points="240,560 400,495 560,560 400,625" fill="#9A5B2E"/>
+  </g>
+  <!-- silver (middle) -->
+  <g>
+    <polygon points="240,430 400,495 560,430 560,460 400,525 240,460" fill="#5F6B77"/>
+    <polygon points="240,430 400,495 400,525 240,460" fill="#6F7C89"/>
+    <polygon points="240,430 400,365 560,430 400,495" fill="#8E9CAA"/>
+  </g>
+  <!-- gold (top) -->
+  <g>
+    <polygon points="240,300 400,365 560,300 560,330 400,395 240,330" fill="#B86A0C"/>
+    <polygon points="240,300 400,365 400,395 240,330" fill="#C9770F"/>
+    <polygon points="240,300 400,235 560,300 400,365" fill="#F39419"/>
+  </g>
+  <!-- flow arrow -->
+  <g fill="none" stroke="#1A222B" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M400 640 V215" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="30"/>
+    <path d="M400 640 V215" stroke-width="16"/>
+  </g>
+  <polygon points="400,150 458,232 342,232" fill="#FFFFFF" fill-opacity=".85" stroke="#FFFFFF" stroke-opacity=".85" stroke-width="14" stroke-linejoin="round"/>
+  <polygon points="400,158 450,226 350,226" fill="#1A222B" stroke="#1A222B" stroke-width="8" stroke-linejoin="round"/>
 </svg>

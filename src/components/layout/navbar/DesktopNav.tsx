@@ -18,7 +18,7 @@ import WorkPanel from './WorkPanel';
 type PanelId = keyof typeof nav.menus;
 type Direction = 'ltr' | 'rtl';
 
-/** Desktop dropdown panel boxes (px): work = Discover-style, services = Journeys-style. */
+/** Desktop dropdown panel boxes (px): work = Discover-style, services = card-pair style. */
 const PANELS: Record<PanelId, { width: number; height: number }> = {
   work: { width: 664, height: 358 },
   services: { width: 446, height: 308 },

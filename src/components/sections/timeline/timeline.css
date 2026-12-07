@@ -1,198 +1,801 @@
 /* ================================================================
- * Timeline: simple, single column at every size. A vertical accent
- * line on the left draws itself as the section scrolls (scaleY
- * driven by Framer useScroll), with a dot on the line for every
- * entry that fills with the accent colour once the drawn line
- * reaches it. Cards carry a small type icon and a subtle per-type
- * background/border tint (six muted tints over the existing panel
- * and line tokens). The 'now' entry's dot wears a soft pulsing
- * ring (removed under prefers-reduced-motion).
+ * Journey section — the minimal alternating timeline on the dark
+ * sheet, plus the achievements area (cards slider / code view).
+ *
+ * The section sits on the page background (#0c0c0c) with the Projects
+ * sheet's rounded top edge, so everything here is light-on-dark: ink
+ * #d7e2ea for text, muted ink for secondary text, 1px `--line`
+ * borders and a slightly lifted surface (#12161b) for cards. No blend
+ * modes anywhere in this file. All timeline classes are prefixed
+ * `tl-`, slider classes `ac-`, toggle classes `ach-`, editor classes
+ * `code-` and syntax tokens `tok-`.
+ *
+ * Timeline anatomy (structure unchanged):
+ *  - a thin vertical spine, centered on desktop / on the left on
+ *    mobile, that draws itself with the scroll (scaleY via Framer);
+ *  - a glowing accent dot per entry on the spine;
+ *  - per entry, a rounded gradient date pill + the entry's LOGO
+ *    (large, no box/border/fill — a faint white drop-shadow lifts it
+ *    off the dark page) on one side of the spine, and the dark card
+ *    (title + bracket tag + one-line summary) on the other;
+ *  - a very faint watermark copy of the logo in the card's lower-right
+ *    corner (plain opacity).
  * ================================================================ */
 
 .tl-list {
   position: relative;
+  padding: 0;
+  margin: 3.5rem auto 0;
+  max-width: 1080px;
+  list-style: none;
 }
 
-/* The line itself: 2px wide, accent fading to transparent. */
+/* The spine: thin accent line with a soft glow, drawn by scroll
+ * (scaleY, origin top). */
 .tl-line {
   position: absolute;
   top: 0;
   bottom: 0;
-  left: 12px;
+  left: 50%;
   width: 2px;
+  margin-left: -1px;
   border-radius: 2px;
-  background: linear-gradient(180deg, #f39419, rgba(243, 148, 25, 0));
+  background: linear-gradient(
+    180deg,
+    rgba(243, 148, 25, 0.6) 0%,
+    rgba(243, 148, 25, 0.22) 100%
+  );
+  box-shadow: 0 0 12px rgba(243, 148, 25, 0.35);
   transform-origin: 50% 0;
   will-change: transform;
 }
 
-/* Entry dot: 14px, centred on the line. */
+/* Glowing dot per entry, centred on the spine. */
 .tl-dot {
   position: absolute;
-  top: 7px;
-  left: 6px;
+  left: 50%;
+  top: 50%;
   width: 14px;
   height: 14px;
-}
-
-.tl-dot-mark {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 50%;
-  border: 2px solid rgba(215, 226, 234, 0.35);
-  background: #0c0c0c;
-}
-
-/* Accent fill that scales in when the line reaches the dot. */
-.tl-dot-fill {
-  position: absolute;
-  inset: -2px;
+  transform: translate(-50%, -50%);
   border-radius: 50%;
   background: #f39419;
-  transform-origin: 50% 50%;
+  box-shadow:
+    0 0 0 5px rgba(243, 148, 25, 0.18),
+    0 0 16px rgba(243, 148, 25, 0.7),
+    0 0 2px rgba(255, 255, 255, 0.6);
 }
 
-/* Soft pulsing ring on the 'now' entry's dot. */
-.tl-dot-pulse {
+.tl-item {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  column-gap: clamp(48px, 7vw, 88px);
+  padding-block: clamp(1.75rem, 3vw, 2.5rem);
+}
+
+/* Logo side: pill hugs the spine, logo sits outward. */
+.tl-side--logo {
+  display: flex;
+  align-items: center;
+  gap: clamp(20px, 4vw, 56px);
+}
+
+.tl-item--logo-left .tl-side--logo {
+  grid-column: 1;
+  grid-row: 1;
+  justify-content: flex-end;
+}
+
+.tl-item--logo-right .tl-side--logo {
+  grid-column: 2;
+  grid-row: 1;
+  justify-content: flex-start;
+}
+
+/* The logo itself: large, no box, border or fill — a hairline white
+ * halo plus a wide soft glow keep the mark readable on the dark sheet. */
+.tl-logo {
+  display: block;
+  width: clamp(84px, 10vw, 132px);
+  height: auto;
+  object-fit: contain;
+  filter: drop-shadow(0 0 1px rgba(255, 255, 255, 0.55))
+    drop-shadow(0 0 18px rgba(255, 255, 255, 0.12));
+}
+
+/* Rounded gradient date pill: accent orange into coral, dark text. */
+.tl-pill {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 7px 16px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: #0c0c0c;
+  background: linear-gradient(135deg, #f39419 0%, #ff6a3d 100%);
+  box-shadow:
+    0 6px 18px rgba(243, 148, 25, 0.28),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+}
+
+/* Dark card side. */
+.tl-side--card {
+  display: flex;
+}
+
+.tl-item--logo-left .tl-side--card {
+  grid-column: 2;
+  grid-row: 1;
+}
+
+.tl-item--logo-right .tl-side--card {
+  grid-column: 1;
+  grid-row: 1;
+}
+
+/* Lifted dark surface: 1px line border, soft shadow and a faint accent glow. */
+.tl-card {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: #12161b;
+  box-shadow:
+    0 14px 34px rgba(0, 0, 0, 0.45),
+    0 0 40px rgba(243, 148, 25, 0.05);
+  padding: 20px 22px 22px;
+}
+
+.tl-title {
+  margin: 0;
+  font-size: clamp(1.05rem, 1.7vw, 1.3rem);
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.25;
+}
+
+/* Small tag in brackets next to the title (location or org). */
+.tl-tag {
+  font-size: 0.78em;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.tl-summary {
+  margin: 10px 0 0;
+  font-size: 0.93rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+/* Very faint watermark copy of the logo in the card's lower-right. */
+.tl-mark {
   position: absolute;
-  inset: -2px;
-  border-radius: 50%;
-  border: 2px solid rgba(243, 148, 25, 0.55);
-  animation: tl-pulse 2.4s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+  right: 12px;
+  bottom: 8px;
+  width: clamp(56px, 7vw, 88px);
+  height: auto;
+  opacity: 0.07;
+  pointer-events: none;
 }
 
-@keyframes tl-pulse {
-  0% {
-    transform: scale(1);
-    opacity: 0.8;
+/* ------------------------------------------------------------------
+ * Mobile (<= 767px): single column, spine on the left.
+ * ------------------------------------------------------------------ */
+@media (max-width: 767px) {
+  .tl-list {
+    margin-top: 2.5rem;
   }
 
-  70%,
-  100% {
-    transform: scale(2.8);
-    opacity: 0;
+  .tl-line {
+    left: 12px;
+    margin-left: 0;
+  }
+
+  .tl-dot {
+    left: 12px;
+    top: 14px;
+    transform: translate(-50%, 0);
+  }
+
+  .tl-item {
+    grid-template-columns: minmax(0, 1fr);
+    column-gap: 0;
+    row-gap: 14px;
+    padding-left: 44px;
+    padding-block: 1.6rem;
+  }
+
+  .tl-item--logo-left .tl-side--logo,
+  .tl-item--logo-right .tl-side--logo {
+    grid-column: 1;
+    grid-row: auto;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-start;
+    gap: 12px;
+  }
+
+  .tl-logo {
+    width: 64px;
+  }
+
+  .tl-item--logo-left .tl-side--card,
+  .tl-item--logo-right .tl-side--card {
+    grid-column: 1;
+    grid-row: auto;
   }
 }
 
 /* ------------------------------------------------------------------
- * Entry cards: panel base with a muted per-type tint (background
- * gradient + border). Tints stay quiet and sit on the existing
- * --panel / --line tokens; the 'now' card leans on the accent.
+ * Achievements area — Cards / Code toggle above the two views.
+ * The cards view is the existing two-row slider (`.ach`); the code
+ * view is the same data rendered as a typed TypeScript object in an
+ * editor window.
  * ------------------------------------------------------------------ */
 
-.tl-card {
+.ach {
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+}
+
+/* Shared monospace stack for the tab glyph and the code editor. */
+.ach-toolbar,
+.ach-views {
+  --code-font: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+.ach-row + .ach-row {
+  margin-top: clamp(2.5rem, 5vw, 4rem);
+}
+
+/* Segmented toggle, top-right above the achievements area. */
+.ach-toolbar {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: clamp(3.5rem, 7vw, 6rem);
+}
+
+.ach-tabs {
+  display: inline-flex;
+  gap: 4px;
+  padding: 4px;
   border: 1px solid var(--line);
-  background: var(--panel);
-  border-radius: 20px;
-  padding: 20px 22px 22px;
+  border-radius: 999px;
+  background: #12161b;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
 }
 
-.tl-item[data-type='education'] .tl-card {
-  border-color: rgba(91, 141, 239, 0.26);
-  background: linear-gradient(180deg, rgba(91, 141, 239, 0.08), rgba(91, 141, 239, 0.02)),
-    var(--panel);
-}
-
-.tl-item[data-type='experience'] .tl-card {
-  border-color: rgba(74, 222, 128, 0.24);
-  background: linear-gradient(180deg, rgba(74, 222, 128, 0.07), rgba(74, 222, 128, 0.02)),
-    var(--panel);
-}
-
-.tl-item[data-type='achievement'] .tl-card {
-  border-color: rgba(234, 197, 79, 0.26);
-  background: linear-gradient(180deg, rgba(234, 197, 79, 0.08), rgba(234, 197, 79, 0.02)),
-    var(--panel);
-}
-
-.tl-item[data-type='venture'] .tl-card {
-  border-color: rgba(45, 212, 191, 0.24);
-  background: linear-gradient(180deg, rgba(45, 212, 191, 0.07), rgba(45, 212, 191, 0.02)),
-    var(--panel);
-}
-
-.tl-item[data-type='milestone'] .tl-card {
-  border-color: rgba(167, 139, 250, 0.26);
-  background: linear-gradient(180deg, rgba(167, 139, 250, 0.08), rgba(167, 139, 250, 0.02)),
-    var(--panel);
-}
-
-.tl-item[data-type='now'] .tl-card {
-  border-color: rgba(243, 148, 25, 0.4);
-  background: linear-gradient(180deg, rgba(243, 148, 25, 0.12), rgba(243, 148, 25, 0.03)),
-    var(--panel);
-}
-
-/* Period pill. */
-.tl-pill {
+.ach-tab {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 0;
   border-radius: 999px;
-  border: 1px solid rgba(243, 148, 25, 0.4);
-  background: rgba(243, 148, 25, 0.1);
-  padding: 4px 14px;
-  font-size: 11px;
+  font: inherit;
+  font-size: 12px;
   font-weight: 700;
+  letter-spacing: 0.16em;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #f39419;
-  white-space: nowrap;
+  color: var(--muted);
+  background: transparent;
+  cursor: pointer;
+  transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-/* Small type icon in a tinted chip. */
-.tl-typeicon {
+/* The "</>" glyph of the Code tab keeps a monospace voice. */
+.ach-tab-glyph {
+  font-family: var(--code-font);
+  font-size: 12.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.ach-tab:hover {
+  color: var(--ink);
+}
+
+.ach-tab[aria-selected='true'] {
+  background: #f39419;
+  color: #0c0c0c;
+}
+
+/* Height-animated container: clips the outgoing view while the views
+ * crossfade, so nothing below ever jumps. */
+.ach-views {
+  position: relative;
+  overflow: hidden;
+  margin-top: 20px;
+}
+
+.ach-views .ach {
+  margin-top: 0; /* the toolbar owns the top spacing */
+}
+
+/* Row label + optional footnote. */
+.ac-row-label {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.32em;
+  text-transform: uppercase;
+  color: #f39419;
+}
+
+.ac-note {
+  margin: 8px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+/* The horizontal snap track: equal-height cards with a peek. */
+.ac-track {
+  display: grid;
+  grid-auto-flow: column;
+  /* Definite widths (not minmax): cards must keep their size so the row
+     really scrolls and shows a peek of the next card. */
+  grid-auto-columns: 86%;
+  gap: 16px;
+  margin: 18px 0 0;
+  padding: 4px 2px 10px;
+  list-style: none;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.ac-track::-webkit-scrollbar {
+  display: none;
+}
+
+.ac-card {
+  scroll-snap-align: start;
+}
+
+/* 2 cards on tablet, 3 on desktop. */
+@media (min-width: 640px) {
+  .ac-track {
+    grid-auto-columns: 46%;
+  }
+}
+
+@media (min-width: 1024px) {
+  .ac-track {
+    grid-auto-columns: 31%;
+  }
+}
+
+/* Card: lifted dark surface with a 1px line border. */
+.ac-card-in {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  border-radius: 18px;
+  border: 1px solid var(--line);
+  background: #12161b;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.4);
+  padding: 22px 22px 20px;
+}
+
+/* Decorative quote mark (not a real quote). */
+.ac-quote {
+  color: #f39419;
+}
+
+.ac-text {
+  margin: 14px 0 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: rgba(215, 226, 234, 0.8);
+}
+
+/* Bottom block, pinned to the card's bottom so every card's logo,
+ * name and description align on the same baseline. */
+.ac-foot {
+  margin-top: auto;
+  padding-top: 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Circular logo avatar: light-neutral fill so the marks read as on paper. */
+.ac-logo-circle {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  display: grid;
+  place-items: center;
+  background: #f2f2f2;
+}
+
+.ac-logo-circle img {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+}
+
+/* Fallback mark for a card with no logo asset yet (e.g. Cisco): the
+ * same circle, a neutral icon in dark ink on the light fill. */
+.ac-logo-fallback {
+  width: 20px;
+  height: 20px;
+  color: #0c0c0c;
+}
+
+.ac-name {
+  margin: 0;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--ink);
+  line-height: 1.3;
+}
+
+.ac-desc {
+  margin: 3px 0 0;
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* Small round prev/next arrows under the row. */
+.ac-arrows {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 16px;
+}
+
+.ac-arrow {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 26px;
-  height: 26px;
-  border-radius: 8px;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  background: rgba(255, 255, 255, 0.04);
-  color: rgba(215, 226, 234, 0.75);
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: #12161b;
+  color: var(--ink);
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease,
+    border-color 0.2s ease, opacity 0.2s ease;
 }
 
-.tl-item[data-type='education'] .tl-typeicon {
-  border-color: rgba(91, 141, 239, 0.34);
-  background: rgba(91, 141, 239, 0.1);
-  color: rgba(148, 178, 250, 0.95);
+.ac-arrow:hover:not(:disabled) {
+  background: #f39419;
+  border-color: #f39419;
+  color: #0c0c0c;
 }
 
-.tl-item[data-type='experience'] .tl-typeicon {
-  border-color: rgba(74, 222, 128, 0.3);
-  background: rgba(74, 222, 128, 0.09);
-  color: rgba(134, 239, 172, 0.95);
+.ac-arrow:disabled {
+  opacity: 0.32;
+  cursor: default;
 }
 
-.tl-item[data-type='achievement'] .tl-typeicon {
-  border-color: rgba(234, 197, 79, 0.34);
-  background: rgba(234, 197, 79, 0.1);
-  color: rgba(241, 216, 132, 0.95);
+.ac-arrows[data-hidden='true'] {
+  display: none;
 }
 
-.tl-item[data-type='venture'] .tl-typeicon {
-  border-color: rgba(45, 212, 191, 0.3);
-  background: rgba(45, 212, 191, 0.09);
-  color: rgba(153, 246, 228, 0.95);
+/* ------------------------------------------------------------------
+ * Journey reveal — the one toggle that uncovers the certificates +
+ * achievements panel (hidden by default; owned by Journey.tsx).
+ *
+ * Height: the clip animates grid-template-rows 0fr -> 1fr on the spec
+ * curve — 550ms open, 375ms close, cubic-bezier(0.28, 0.11, 0.32, 1) —
+ * while the inner box clips its content. The blocks inside rise
+ * translateY(16px) + scale(0.98) and fade in, staggered 0 / 70 / 140ms
+ * (60-90ms band, far under the 600ms delay cap); closing is the simple
+ * reverse (375ms, no stagger). Reduced motion: 150ms opacity only.
+ * ------------------------------------------------------------------ */
+
+/* The toggle owns the spacing under the timeline. */
+.journey-reveal {
+  --jr-ease: cubic-bezier(0.28, 0.11, 0.32, 1);
+  margin-top: clamp(3.5rem, 7vw, 6rem);
 }
 
-.tl-item[data-type='milestone'] .tl-typeicon {
-  border-color: rgba(167, 139, 250, 0.34);
-  background: rgba(167, 139, 250, 0.1);
-  color: rgba(196, 181, 253, 0.95);
+/* Real button: 44px minimum target, pill shape in the section's voice. */
+.jr-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: #12161b;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+  cursor: pointer;
+  transition:
+    color 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
 }
 
-.tl-item[data-type='now'] .tl-typeicon {
-  border-color: rgba(243, 148, 25, 0.42);
-  background: rgba(243, 148, 25, 0.12);
-  color: rgba(244, 168, 71, 1);
+.jr-toggle:hover {
+  border-color: #f39419;
+  color: #f39419;
 }
 
-/* No pulsing under reduced motion. */
+.jr-toggle:focus-visible {
+  outline: 2px solid #f39419;
+  outline-offset: 2px;
+}
+
+.jr-chevron {
+  transition: transform 0.35s var(--jr-ease);
+}
+
+.journey-reveal[data-open='true'] .jr-chevron {
+  transform: rotate(180deg);
+}
+
+/* The clip: 0fr collapsed, 1fr open. The duration comes from the
+ * TARGET state's rule, so opening takes 550ms and closing 375ms. */
+.jr-clip {
+  display: grid;
+  grid-template-rows: 0fr;
+  transition: grid-template-rows 375ms var(--jr-ease);
+}
+
+.journey-reveal[data-open='true'] .jr-clip {
+  grid-template-rows: 1fr;
+  transition-duration: 550ms;
+}
+
+.jr-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+/* The toolbar used to own its spacing from the timeline; now the
+ * toggle provides that, so it just sits below the button. */
+.journey-reveal .ach-toolbar {
+  --reveal-delay: 0ms;
+  margin-top: 16px;
+}
+
+/* Staggered blocks: toolbar first, then the two rows (the code window
+ * takes the middle slot when Code is the open view). */
+.journey-reveal .ach-row:nth-child(1) {
+  --reveal-delay: 70ms;
+}
+
+.journey-reveal .ach-row:nth-child(2) {
+  --reveal-delay: 140ms;
+}
+
+.journey-reveal .code-window {
+  --reveal-delay: 70ms;
+}
+
+.journey-reveal .ach-toolbar,
+.journey-reveal .ach-row,
+.journey-reveal .code-window {
+  opacity: 0;
+  transform: translateY(16px) scale(0.98);
+  transition:
+    opacity 375ms var(--jr-ease),
+    transform 375ms var(--jr-ease);
+}
+
+.journey-reveal[data-open='true'] .ach-toolbar,
+.journey-reveal[data-open='true'] .ach-row,
+.journey-reveal[data-open='true'] .code-window {
+  opacity: 1;
+  transform: none;
+  transition-duration: 550ms;
+  transition-delay: var(--reveal-delay, 0ms);
+}
+
+/* Reduced motion: no rise, no scale — a plain 150ms fade. */
 @media (prefers-reduced-motion: reduce) {
-  .tl-dot-pulse {
-    display: none;
+  .jr-clip,
+  .journey-reveal[data-open='true'] .jr-clip {
+    transition-duration: 150ms;
   }
+
+  .jr-chevron {
+    transition: none;
+  }
+
+  .journey-reveal .ach-toolbar,
+  .journey-reveal .ach-row,
+  .journey-reveal .code-window {
+    transform: none;
+    transition: opacity 150ms linear;
+  }
+
+  .journey-reveal[data-open='true'] .ach-toolbar,
+  .journey-reveal[data-open='true'] .ach-row,
+  .journey-reveal[data-open='true'] .code-window {
+    transition: opacity 150ms linear var(--reveal-delay, 0ms);
+  }
+}
+
+/* ------------------------------------------------------------------
+ * Code view — editor window
+ * ------------------------------------------------------------------ */
+
+.code-window {
+  max-width: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #0f1216;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+}
+
+/* Title bar: three dots, the file tab, a small Copy button. */
+.code-bar {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: #12161b;
+}
+
+.code-dots {
+  display: inline-flex;
+  flex: none;
+  gap: 7px;
+}
+
+.code-dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+}
+
+.code-dot--r {
+  background: #ff5f57;
+}
+
+.code-dot--y {
+  background: #febc2e;
+}
+
+.code-dot--g {
+  background: #28c840;
+}
+
+.code-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  height: 30px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #0f1216;
+  font-family: var(--code-font);
+  font-size: 12px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.code-tab-dot {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f39419;
+}
+
+.code-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  min-height: 32px;
+  margin-left: auto;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.04);
+  color: var(--ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease,
+    color 0.2s ease;
+}
+
+.code-copy:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.code-copy[data-copied='true'] {
+  color: #6ee7a0;
+  border-color: rgba(110, 231, 160, 0.4);
+}
+
+.code-copy:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Scroll area: ~520px tall, scrolls vertically and horizontally
+ * (long lines on narrow screens) with the line-number gutter pinned. */
+.code-scroll {
+  max-height: 520px;
+  overflow: auto;
+  padding: 14px 0 18px;
+  font-family: var(--code-font);
+  font-size: 13px;
+  line-height: 1.65;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  scrollbar-color: rgba(215, 226, 234, 0.25) transparent;
+}
+
+.code-scroll:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+
+.code-pre {
+  margin: 0;
+}
+
+.code-line {
+  display: flex;
+}
+
+.code-ln {
+  position: sticky;
+  left: 0;
+  flex: none;
+  width: 3.4em;
+  padding-right: 1.4em;
+  text-align: right;
+  color: rgba(215, 226, 234, 0.32);
+  background: #0f1216;
+  user-select: none;
+}
+
+.code-src {
+  white-space: pre;
+  padding-right: 28px;
+}
+
+/* Syntax palette (tokens from the small tokenizer, no dependency). */
+.tok-key {
+  color: var(--ink);
+}
+
+.tok-string {
+  color: #6ee7a0;
+}
+
+.tok-keyword {
+  color: #f39419;
+}
+
+.tok-punct {
+  color: rgba(215, 226, 234, 0.5);
+}
+
+.tok-comment {
+  color: rgba(215, 226, 234, 0.45);
+  font-style: italic;
 }

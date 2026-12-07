@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import type { CSSProperties } from 'react';
 import { hero } from '../../../data/hero';
 import { media } from '../../../data/media';
@@ -30,6 +31,12 @@ export default function Rail({
   vh,
   onGo,
 }: RailProps) {
+  /* True while a rail thumb is hovered or keyboard-focused: the caption
+   * answers with its hot colours (see .rail-caption[data-hot] in
+   * hero.css). Focus is tracked on the rail so moving between thumbs
+   * never drops the state. */
+  const [hot, setHot] = useState(false);
+
   const clampPx = (vwValue: number, lo: number, hi: number) =>
     Math.min(Math.max(vw * vwValue, lo), hi);
 
@@ -61,7 +68,16 @@ export default function Rail({
   const slide = hero[current];
 
   return (
-    <div className="hero-rail" aria-hidden={false}>
+    <div
+      className="hero-rail"
+      aria-hidden={false}
+      onMouseEnter={() => setHot(true)}
+      onMouseLeave={() => setHot(false)}
+      onFocus={() => setHot(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setHot(false);
+      }}
+    >
       {ringRadii.map((r, i) => {
         const d = r * 2;
         return (
@@ -118,6 +134,7 @@ export default function Rail({
       <div
         className="rail-caption"
         data-hidden={captionHidden ? 'true' : 'false'}
+        data-hot={hot ? 'true' : 'false'}
         style={{ top: activeCenterY, right: captionRight } as CSSProperties}
       >
         <div className="rail-cap-bar" />

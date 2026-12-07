@@ -10,6 +10,12 @@
  * except the rail's specced .9s top/left/width/height re-layout.
  * Scroll choreography values are written as CSS custom properties
  * (--par-*) by a single rAF-throttled passive scroll listener.
+ *
+ * Layer ladder, lowest first:
+ *   slide stack (z 1)   .slide-photo 0  <  .slide-diagram 1  <
+ *                       .slide-tint 2  <  .slide-title 3  <  .slide-portrait 5
+ *   hero-fade z 2  <  clouds-top z 3  <  clouds z 7  <  mist z 8  <
+ *   rail / CTAs z 9  <  quick-facts z 10
  * ================================================================ */
 
 .hero {
@@ -43,6 +49,7 @@
 .slide-photo {
   position: absolute;
   inset: -3%;
+  z-index: 0;
   background-repeat: no-repeat;
   background-size: cover;
   transform: scale(1.04);
@@ -53,10 +60,33 @@
   will-change: transform;
 }
 
+/* Plain photo layer: diagram slides (the diagram replaces the photo) and
+ * portrait slides while the portrait is in place. A quiet dark base so
+ * the wipe/settle transforms still have an element to drive. */
+.slide-photo--plain {
+  background: radial-gradient(
+    120% 90% at 50% 30%,
+    #14191f 0%,
+    #0c0c0c 72%
+  );
+}
+
+/* Portrait slides: the backdrop under the portrait is the same black as
+ * the portrait JPEG's own background (#090909), warmed to the page black
+ * further out, so the feathered mask blends without a visible rectangle. */
+.slide-photo--portrait {
+  background: radial-gradient(
+    ellipse 90% 100% at 50% 70%,
+    #090909 0%,
+    #0c0c0c 100%
+  );
+}
+
 /* Top tint is a dark gradient fading out by 46% height. */
 .slide-tint {
   position: absolute;
   inset: 0;
+  z-index: 2;
   background: linear-gradient(
     180deg,
     rgba(12, 12, 12, 0.5) 0%,
@@ -65,15 +95,67 @@
   );
 }
 
+/* Looping-diagram layer (slides 2-3): a full-bleed background. It fills
+ * the whole slide and sits BELOW the top tint, the title, the CTAs, the
+ * rail and the quick-facts strip (see the ladder above), dimmed to a
+ * background. The SVG keeps preserveAspectRatio="xMidYMid meet", so it
+ * scales to span most of the slide — height-limited on wide screens
+ * (the empty sides stay dark), width-limited on narrow ones — and a soft
+ * edge-fade mask dissolves the box's edges. */
+.slide-diagram {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 2vh 2vw;
+  opacity: 0.55;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 3%,
+      #000 97%,
+      transparent 100%
+    ),
+    linear-gradient(to bottom, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      #000 3%,
+      #000 97%,
+      transparent 100%
+    ),
+    linear-gradient(to bottom, transparent 0%, #000 3%, #000 97%, transparent 100%);
+  mask-composite: intersect;
+}
+
+.slide-diagram .hdg {
+  width: 100%;
+  height: 100%;
+}
+
 /* ----------------------------------------------------------------
  * Giant gradient titles
  * ---------------------------------------------------------------- */
 .slide-title {
   position: absolute;
+  z-index: 3;
   text-transform: uppercase;
   font-weight: 700;
   line-height: 0.9;
   color: #fff;
+}
+
+/* Diagram slides: the title's lower glyphs fade to 16% white by design
+ * (frosted-metal fill); over a diagram a soft shadow keeps them legible.
+ * A filter (not text-shadow) so the gradient fill stays intact. */
+.slide--diagram .slide-title {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.7))
+    drop-shadow(0 4px 18px rgba(0, 0, 0, 0.55));
 }
 
 /* One-line slides: 8.25vw, left 2.6vw, top 74px + 3.2vh. */
@@ -143,6 +225,70 @@
   align-items: center;
   gap: 12px;
   animation: hero-ctas-in 1s var(--out) 1.15s backwards;
+}
+
+/* ----------------------------------------------------------------
+ * Portrait (slide 1): bottom-centred over the headline so the head
+ * overlaps the letters; feathered with a radial-gradient mask. Its
+ * foot rests 6px above the quick-facts strip (strip: bottom 20vh +
+ * 2px, height 90px, i.e. its top edge is 20vh + 92px up), so the face
+ * is never covered by it, and it is sized from both the width and the
+ * height so the head always reaches the headline without touching the
+ * fixed header.
+ *
+ * CTA clearance (the buttons sit bottom-left: right edge 2.6vw + 275px,
+ * bottom 128px + 5vh + 19.5vw). The portrait is centred, so it is
+ * collision-free if it is EITHER below the CTA row (size <= band, the
+ * room between the row's bottom and the foot) OR beside it (size <=
+ * side, twice the room between the row's right edge + 8px and the
+ * centre). max() picks the roomier option; min() then applies the
+ * 38vw / 62vh sizing. Above ~1024px wide the CTAs sit left of the
+ * portrait and the head reaches the headline; between 641 and 1023px
+ * (tablet portrait) the one-line headline is at the very top with the
+ * CTAs left and the rail right, so the portrait stays below the row
+ * and cannot reach it without covering a control.
+ * The magnet drift lives in HeroPortrait.tsx.
+ * ---------------------------------------------------------------- */
+.slide-portrait {
+  position: absolute;
+  left: 50%;
+  bottom: calc(20vh + 98px);
+  z-index: 5;
+  width: clamp(
+    96px,
+    min(
+      38vw,
+      62vh,
+      max(calc(75svh - 19.5vw - 230px), calc(94.8vw - 566px))
+    ),
+    920px
+  );
+  /* The wrapper owns the box: a square frame (the portrait file is
+   * 1024x1024), capped by the old safety height, so the picture inside
+   * can fill it instead of sizing it. */
+  aspect-ratio: 1 / 1;
+  max-height: 78vh;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* Every wrapper down to the <img> stretches to that box, so the image
+ * can be width/height 100% (the percentage needs a definite parent). */
+.slide-portrait > div,
+.slide-portrait .slide-portrait-in,
+.slide-portrait .slide-portrait-in > div {
+  height: 100%;
+}
+
+.slide-portrait img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  /* Portraits are anchored top-centre: the head never leaves the frame
+   * if the box and the file ever disagree on the ratio. */
+  object-position: top center;
+  user-select: none;
 }
 
 @keyframes hero-ctas-in {
@@ -314,6 +460,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Project screenshots keep their top-left corner (headers, toolbars). */
+  object-position: left top;
 }
 
 .rail-thumb:hover,
@@ -428,21 +576,83 @@
   }
 }
 
+/* -----------------------------------------------------------------
+ * Caption text colours.
+ *
+ * The rail caption is HTML text over the slide behind it (a photo, or
+ * the dimmed SVG diagram on slides 2-3) — never over the rail thumbs.
+ * Colours are the tailwind palette's tokens exposed as custom
+ * properties (ink / muted / accent — see tailwind.config.js and the
+ * :root block in globals.css), so no rule carries its own hex.
+ *
+ * States
+ *   default / active  the settled caption for the current slide
+ *   hover / focus-visible  a rail thumb is hot (data-hot, set in Rail)
+ *   inactive          the caption is retracting (data-hidden)
+ *
+ * WCAG AA measured against both backdrops the caption can sit on —
+ * page black #0c0c0c and the brightest point of the diagram slides'
+ * base gradient #14191f (radial `120% 90% at 50% 30%`, see
+ * .slide-photo--plain; the diagram layer itself is masked out toward
+ * the right edge where the caption sits):
+ *   title   ink    14.9:1 / 13.4:1   (large text needs 3:1)
+ *   subtext muted   5.8:1 /  5.6:1   (needs 4.5:1)
+ *   hot title   accent 8.4:1 /  7.6:1
+ *   hot subtext ink   14.9:1 / 13.4:1
+ *   inactive title muted 5.8:1 / 5.6:1; the subtext stays on `muted`
+ *   because a dimmer shade (0.5 alpha) drops to 4.3:1 and fails —
+ *   `muted` (0.6) is the nearest passing shade.
+ * The existing two-layer text shadows are unchanged: they carry the
+ * text over the brighter patches of a photo.
+ * ----------------------------------------------------------------- */
+.rail-caption {
+  --rail-title: var(--ink);
+  --rail-sub: var(--muted);
+  --rail-title-hot: var(--accent);
+  --rail-sub-hot: var(--ink);
+  --rail-title-off: var(--muted);
+  --rail-sub-off: var(--muted);
+}
+
 .rail-cap-heading {
   margin: 0 0 6px;
   font-weight: 300;
   font-size: clamp(26px, 2.75vw, 40px);
   line-height: 1.05;
-  color: #fff;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.5);
+  color: var(--rail-title);
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.9),
+    0 2px 18px rgba(0, 0, 0, 0.6);
+  transition: color 0.3s var(--ease);
 }
 
 .rail-cap-desc {
   margin: 0;
   font-size: clamp(12px, 1vw, 14.5px);
   line-height: 1.45;
-  color: rgba(255, 255, 255, 0.88);
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4);
+  color: var(--rail-sub);
+  text-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.9),
+    0 1px 10px rgba(0, 0, 0, 0.55);
+  transition: color 0.3s var(--ease);
+}
+
+/* Hover / keyboard focus on any rail thumb lifts the caption. */
+.rail-caption[data-hot='true'] .rail-cap-heading {
+  color: var(--rail-title-hot);
+}
+
+.rail-caption[data-hot='true'] .rail-cap-desc {
+  color: var(--rail-sub-hot);
+}
+
+/* Inactive (retracting) is declared last so it wins over hot. */
+.rail-caption[data-hidden='true'] .rail-cap-heading {
+  color: var(--rail-title-off);
+}
+
+.rail-caption[data-hidden='true'] .rail-cap-desc {
+  color: var(--rail-sub-off);
 }
 
 /* ----------------------------------------------------------------
@@ -574,6 +784,39 @@
     top: calc(74px + 3.2vh + 27vw);
     flex-wrap: wrap;
     gap: 10px;
+  }
+
+  /* Diagram: still full-bleed, but its centring band runs from just
+   * above the title down to the quick-facts grid (16vh + 270px), so the
+   * SVG (fit to the width) sits behind the title and the CTAs, above
+   * the grid. */
+  .slide-diagram {
+    padding: calc(74px + 3.2vh - 6vw) 3vw calc(16vh + 276px);
+  }
+
+  /* Portrait never runs under a control on small screens. Normally it
+   * rests 6px above the quick-facts grid (bottom 16vh, height 270px) and
+   * is sized to the free band between the CTA row (top: 74px + 3.2vh +
+   * 27vw, height 44px) and that foot, less 4px on each side; 44vw keeps
+   * it clear of the rail's active thumbnail.
+   *   band = 100svh - 19.2vh - 27vw - 394px;  size = band - 4px
+   * When that band is under 104px (short phones such as 360x640, where
+   * it is only ~32px) there is no room below the CTAs, so the portrait
+   * sits OVER the headline instead, its foot 5px above the CTA row, at
+   * the 96px minimum: (band - 104px) * 1000 is a large negative number
+   * then, which makes the inner min() pick the above-the-CTAs offset. */
+  .slide-portrait {
+    bottom: max(
+      calc(16vh + 276px),
+      min(
+        calc(100svh - 3.2vh - 27vw - 69px),
+        calc(
+          100svh - 3.2vh - 27vw - 69px -
+            (100svh - 19.2vh - 27vw - 498px) * 1000
+        )
+      )
+    );
+    width: clamp(96px, min(44vw, calc(100svh - 19.2vh - 27vw - 398px)), 300px);
   }
 
   /* Caption and connector hidden; thumbnails and rings stay. */

@@ -1,7 +1,7 @@
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { nav } from '../../../data/nav';
-import { media } from '../../../data/media';
+import { imageDims, media } from '../../../data/media';
 import { cn } from '../../../lib/cn';
 
 interface WorkPanelProps {
@@ -60,6 +60,8 @@ export default function WorkPanel({ activeIndex, onActivate }: WorkPanelProps) {
             key={item.id}
             src={media(item.imageKey)}
             alt=""
+            width={imageDims(item.imageKey)?.w}
+            height={imageDims(item.imageKey)?.h}
             data-active={index === activeIndex}
             loading="lazy"
             decoding="async"

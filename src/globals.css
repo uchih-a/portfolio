@@ -13,6 +13,7 @@
   --muted: rgba(215, 226, 234, 0.6);
   --line: rgba(255, 255, 255, 0.08);
   --panel: rgba(14, 19, 23, 0.84);
+  --accent: #f39419;
 
   /* navbar morph engine */
   --header-h: 72px;
@@ -226,6 +227,8 @@ main {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  /* Project screenshots keep their top-left corner (headers, toolbars). */
+  object-position: left top;
   opacity: 0;
   transition: opacity 0.3s var(--ease);
 }

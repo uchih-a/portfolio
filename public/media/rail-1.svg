@@ -1,15 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-label="rail-1 placeholder">
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="800" viewBox="0 0 800 800" role="img" aria-label="Portrait placeholder: head and shoulders silhouette with orange rim light">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="800" y2="800" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#0C0C0C"/>
-      <stop offset="1" stop-color="#151A21"/>
+    <linearGradient id="bg" x1="0" y1="0" x2="800" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F8F6F2"/><stop offset="1" stop-color="#E3E9EF"/>
     </linearGradient>
-    <radialGradient id="a" cx="656" cy="192" r="80" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#F39419" stop-opacity="0.35"/>
-      <stop offset="1" stop-color="#F39419" stop-opacity="0"/>
+    <radialGradient id="glow" cx="250" cy="330" r="380" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#F39419" stop-opacity="0.30"/><stop offset="1" stop-color="#F39419" stop-opacity="0"/>
     </radialGradient>
+    <linearGradient id="skin" x1="300" y1="300" x2="520" y2="560" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#7A4A30"/><stop offset="1" stop-color="#3E2418"/>
+    </linearGradient>
+    <linearGradient id="shirt" x1="0" y1="620" x2="800" y2="800" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2A313A"/><stop offset="1" stop-color="#171C22"/>
+    </linearGradient>
+    <linearGradient id="hair" x1="260" y1="170" x2="540" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#2B2019"/><stop offset="1" stop-color="#0F0B09"/>
+    </linearGradient>
+    <clipPath id="body"><rect width="800" height="800"/></clipPath>
   </defs>
-  <rect width="800" height="800" fill="url(#g)"/>
-  <rect width="800" height="800" fill="url(#a)"/>
-  <text x="400" y="400" font-family="monospace" font-size="32" fill="#D7E2EA" fill-opacity="0.35" text-anchor="middle" dominant-baseline="middle">rail-1</text>
+  <rect width="800" height="800" fill="url(#bg)"/>
+  <rect width="800" height="800" fill="url(#glow)"/>
+  <g clip-path="url(#body)">
+    <!-- shoulders / shirt -->
+    <path d="M110 800 C120 660 230 610 330 598 L470 598 C570 610 680 660 690 800 Z" fill="url(#shirt)"/>
+    <path d="M110 800 C120 660 230 610 330 598" fill="none" stroke="#F39419" stroke-opacity=".7" stroke-width="4"/>
+    <!-- neck -->
+    <path d="M345 500 L455 500 L462 610 C430 640 370 640 338 610 Z" fill="#4A2B1B"/>
+    <!-- head -->
+    <ellipse cx="400" cy="395" rx="118" ry="140" fill="url(#skin)"/>
+    <!-- ears -->
+    <ellipse cx="283" cy="410" rx="17" ry="30" fill="#5E3824"/>
+    <ellipse cx="517" cy="410" rx="17" ry="30" fill="#3E2418"/>
+    <!-- shaggy hair: overlapping clumps -->
+    <g fill="url(#hair)">
+      <circle cx="300" cy="300" r="52"/><circle cx="345" cy="255" r="58"/><circle cx="405" cy="238" r="62"/>
+      <circle cx="465" cy="254" r="58"/><circle cx="508" cy="298" r="52"/><circle cx="276" cy="360" r="40"/>
+      <circle cx="526" cy="358" r="40"/><circle cx="330" cy="322" r="40"/><circle cx="400" cy="312" r="46"/>
+      <circle cx="470" cy="322" r="40"/><circle cx="262" cy="410" r="24"/><circle cx="540" cy="410" r="24"/>
+    </g>
+    <!-- orange rim on hair (left) -->
+    <path d="M268 330 C272 262 330 214 405 214" fill="none" stroke="#F39419" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"/>
+    <!-- face hint: brows + closed eyes + soft smile -->
+    <g fill="none" stroke="#1B0F09" stroke-linecap="round" stroke-width="7" stroke-opacity=".85">
+      <path d="M345 372 q22 -12 44 0"/><path d="M411 372 q22 -12 44 0"/>
+    </g>
+    <g fill="#120A06"><ellipse cx="367" cy="398" rx="11" ry="14"/><ellipse cx="433" cy="398" rx="11" ry="14"/></g>
+    <g fill="#fff" fill-opacity=".85"><circle cx="371" cy="393" r="3.5"/><circle cx="437" cy="393" r="3.5"/></g>
+    <path d="M370 470 q30 22 60 0" fill="none" stroke="#1B0F09" stroke-opacity=".75" stroke-width="6" stroke-linecap="round"/>
+  </g>
 </svg>

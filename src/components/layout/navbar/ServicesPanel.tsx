@@ -10,7 +10,7 @@ const CARD_ICONS: Record<string, LucideIcon> = {
 };
 
 /**
- * Journeys-style services panel: two cards side by side.
+ * Card-pair services panel: two cards side by side.
  * Panel box: 446 x 308 on desktop.
  */
 export default function ServicesPanel() {

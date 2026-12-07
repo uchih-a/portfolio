@@ -1,0 +1,91 @@
+/* ================================================================
+ * Lightbox TRIGGER styles (main bundle, imported by
+ * LightboxProvider.tsx — NOT part of the lazy overlay chunk, because
+ * the zoom tiles render on the page from the start).
+ *
+ * The trigger is a <button> that IS the tile: same box classes as the
+ * old <img> (passed via `className`), so adopting it causes zero layout
+ * shift. The picture fills it exactly as before, plus a Maximize2 hint
+ * that fades in on hover / keyboard focus. Overlay styles live in
+ * lightbox.css (lazy chunk), classes `lb-*`.
+ * ================================================================ */
+
+.zoom-trigger {
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  margin: 0;
+  background: none;
+  text-align: left;
+  cursor: zoom-in;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.zoom-trigger:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+/* The visible picture. Cover: fills the tile. Contain: whole image on
+ * its own blurred, dimmed copy of itself (phone screenshots whose UI a
+ * crop would cut). The box is always the tile's — no inner padding, so
+ * the picture fills its container edge to edge. */
+.zoom-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.zoom-img--cover {
+  object-fit: cover;
+}
+
+.zoom-img--contain {
+  object-fit: contain;
+}
+
+/* Blurred backdrop behind a contain tile (same image, dimmed). */
+.zoom-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.1);
+  filter: blur(12px) brightness(0.35);
+}
+
+/* Maximize2 hint, top-right, on hover and keyboard focus only. */
+.zoom-hint {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  background: rgba(12, 12, 12, 0.55);
+  color: var(--ink);
+  opacity: 0;
+  transform: translateY(2px);
+  transition:
+    opacity 0.2s ease,
+    transform 0.2s ease;
+  pointer-events: none;
+  -webkit-backdrop-filter: blur(8px);
+  backdrop-filter: blur(8px);
+}
+
+.zoom-trigger:hover .zoom-hint,
+.zoom-trigger:focus-visible .zoom-hint {
+  opacity: 1;
+  transform: translateY(0);
+}
